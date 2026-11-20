@@ -1,41 +1,42 @@
 [project]
 id = "pdf"
 version = "0.8.0"
-mach = "^6.8"
+mach = "^7"
 src = "src"
-out = "out/{target.name}/{profile.name}"
+work = "out/{target.name}/{profile.name}"
 
 [target.linux-x86_64]
-isa = "x86_64"
-os  = "linux"
+arch = "x86_64"
+sys = "linux"
 abi = "sysv64"
 
 [target.linux-aarch64]
-isa = "aarch64"
-os  = "linux"
+arch = "aarch64"
+sys = "linux"
 abi = "aapcs64"
 
 [target.windows-x86_64]
-isa = "x86_64"
-os  = "windows"
+arch = "x86_64"
+sys = "windows"
 abi = "win64"
 
 [target.darwin-x86_64]
-isa = "x86_64"
-os  = "darwin"
+arch = "x86_64"
+sys = "darwin"
 abi = "sysv64"
 
 [target.darwin-aarch64]
-isa = "aarch64"
-os  = "darwin"
-abi = "aapcs64"
+arch = "aarch64"
+sys = "darwin"
+abi = "darwinpcs"
 
 # the library, and the only artifact `mach build .` selects
 [artifact.pdf]
 kind = "static"
 default = true
+export = true
 entry = "lib/pdf.mach"
-out = "lib/pdf"
+out = "{project.work}/lib/libpdf{artifact.suffix}"
 targets = ["*"]
 link = []
 need = []
@@ -44,34 +45,38 @@ need = []
 [artifact.tests]
 kind = "static"
 entry = "test/all.mach"
-out = "lib/tests"
+out = "{project.work}/lib/libtests{artifact.suffix}"
 targets = ["*"]
 link = []
 need = []
 
 [profile.debug]
 default = true
-opt = 0
+optimize = false
 debug = true
 simd = "scalarize"
-vectorize = false
-float_reassoc = false
 
 [profile.release]
-opt = 2
+optimize = true
 debug = false
 simd = "scalarize"
-vectorize = true
-float_reassoc = false
 
 [dep.font]
 git = "https://github.com/briar-systems/mach-font"
-version = "^0.10"
+ref = "branch/dev"
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^9.5"
+ref = "branch/dev"
 
 [dep.pki]
 git = "https://github.com/briar-systems/mach-pki"
-version = "^0.4"
+ref = "branch/dev"
+
+[dep.crypto]
+git = "https://github.com/briar-systems/mach-crypto"
+ref = "branch/dev"
+
+[dep.deflate]
+git = "https://github.com/briar-systems/mach-deflate"
+ref = "branch/dev"

@@ -763,7 +763,7 @@ pub fun history(doc: *document.Document, data: *u8, len: usize, opts: Options, r
     if (sel started.err) { ret refused(started.err); }
     fin { arena.dnit(?scratch); }
     var temporary: allocator.Allocator;
-    arena.make(?temporary, ?scratch);
+    arena.allocator(?temporary, ?scratch);
     var visited: vector.Vector[usize] = vector.init[usize](doc.backing);
     fin { vector.dnit[usize](?visited); }
     var numbers: vector.Vector[u32] = vector.init[u32](doc.backing);

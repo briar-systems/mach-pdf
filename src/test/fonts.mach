@@ -4,7 +4,8 @@
 # after a deliberate change to the output, and check it with qpdf and the
 # renderers before committing.
 
-use ttf: font;
+use ttf_error: font.error;
+use ttf_info:  font.info;
 use std.allocator;
 use pages: std.allocator.page;
 use std.collections.vector;
@@ -172,12 +173,12 @@ test fonts__simple_holds_winansi_with_a_cmap_and_no_more {
     if (!sel program.stream) { ret 10; }
 
     # the program's own cmap finds the glyphs, and only WinAnsi's are there
-    val face: res[ttf.Font, ttf.FontError] = ttf.init(program.stream.data.data, program.stream.data.len);
+    val face: res[ttf_info.Font, ttf_error.FontError] = ttf_info.init(program.stream.data.data, program.stream.data.len);
     if (sel face.err) { ret 11; }
-    var f:      ttf.Font                = face.ok;
-    val letter: res[u16, ttf.FontError] = ttf.glyph_index(?f, 'A');
-    val euro:   res[u16, ttf.FontError] = ttf.glyph_index(?f, 0x20ac);
-    val cyril:  res[u16, ttf.FontError] = ttf.glyph_index(?f, 0x0416);
+    var f:      ttf_info.Font                 = face.ok;
+    val letter: res[u16, ttf_error.FontError] = ttf_info.glyph_index(?f, 'A');
+    val euro:   res[u16, ttf_error.FontError] = ttf_info.glyph_index(?f, 0x20ac);
+    val cyril:  res[u16, ttf_error.FontError] = ttf_info.glyph_index(?f, 0x0416);
     if (sel letter.err)                 { ret 12; }
     if (sel euro.err)                   { ret 12; }
     if (sel cyril.err)                  { ret 12; }

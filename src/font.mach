@@ -1,10 +1,16 @@
 # font dictionaries (iso 32000-2 sections 9.6 to 9.10)
 
-use ttf: font;
+use crypto.hash.sha256;
+use ttf_error:  font.error;
+use ttf_hmtx:   font.hmtx;
+use ttf_info:   font.info;
+use ttf_name:   font.name;
+use ttf_os2:    font.os2;
+use ttf_post:   font.post;
+use ttf_subset: font.subset;
 use std.allocator;
 use std.collections.map;
 use std.collections.vector;
-use std.crypto.hash.sha256;
 use std.memory;
 use std.text.utf8;
 use std.types.bool.bool;
@@ -68,7 +74,7 @@ pub fun standard(doc: *document.Document, base: str) res[object.Ref, error.Error
 # embedded: embed has written the font, so no new code point can join it
 pub rec TrueType {
     doc:      *document.Document;
-    face:     ttf.Font;
+    face:     ttf_info.Font;
     font:     object.Ref;
     codes:    vector.Vector[u32];
     glyphs:   vector.Vector[u16];
@@ -93,7 +99,7 @@ fun fault(cause: error.Error) err[error.Error] {
     ret err[error.Error].err{cause};
 }
 
-fun font_fault(cause: ttf.FontError) err[error.Error] {
+fun font_fault(cause: ttf_error.FontError) err[error.Error] {
     ret err[error.Error].err{error.Error.font{cause}};
 }
 
@@ -113,7 +119,7 @@ pub fun truetype(doc: *document.Document, data: *u8, len: usize) res[*TrueType, 
     val copy: res[*u8, allocator.Error] = allocator.allocate[u8](a, len);
     if (sel copy.err) { ret refused[*TrueType](copy.err); }
     memory.copy[u8](copy.ok, data, len);
-    val face: res[ttf.Font, ttf.FontError] = ttf.init(copy.ok, len);
+    val face: res[ttf_info.Font, ttf_error.FontError] = ttf_info.init(copy.ok, len);
     if (sel face.err)         { ret failure[*TrueType](error.Error.font{face.err}); }
     if (sel face.ok.cmap.err) { ret failure[*TrueType](error.Error.font{face.ok.cmap.err}); }
     val made: res[*TrueType, allocator.Error] = allocator.zallocate[TrueType](a, 1);
@@ -136,7 +142,7 @@ fun cid_of(t: *TrueType, code: u32) res[u16, error.Error] {
     val held: opt[*u16] = map.get[u32, u16](?t.cids, ?code);
     if (sel held.some)                         { ret res[u16, error.Error].ok{@held.some}; }
     if (t.embedded || t.codes.len >= MAX_CIDS) { ret failure[u16](error.Error.invalid{}); }
-    val glyph: res[u16, ttf.FontError] = ttf.glyph_index(?t.face, code);
+    val glyph: res[u16, ttf_error.FontError] = ttf_info.glyph_index(?t.face, code);
     if (sel glyph.err) { ret failure[u16](error.Error.font{glyph.err}); }
     if (glyph.ok == 0) { ret failure[u16](error.Error.glyph{code}); }
     val pushed_code: res[usize, allocator.Error] = vector.push[u32](?t.codes, code);
@@ -204,7 +210,7 @@ pub fun show(b: *content.Builder, t: *TrueType, text: str) {
 }
 
 # the face's ascent and descent in font units, from hhea or else head's box
-fun vertical(f: *ttf.Font, ascent: *i64, descent: *i64) {
+fun vertical(f: *ttf_info.Font, ascent: *i64, descent: *i64) {
     @ascent  = f.head.y_max::i64;
     @descent = f.head.y_min::i64;
     if (sel f.hhea.some) {
@@ -236,7 +242,7 @@ pub fun descent(t: *TrueType) f64 {
 }
 
 # a length in font units as thousandths of an em, rounded half away from zero
-fun scaled(f: *ttf.Font, value: i64) i64 {
+fun scaled(f: *ttf_info.Font, value: i64) i64 {
     val upem: i64 = f.head.units_per_em::i64;
     if (value < 0) { ret -((-value * 1000 + upem / 2) / upem); }
     ret (value * 1000 + upem / 2) / upem;
@@ -294,7 +300,7 @@ fun to_unicode(t: *TrueType, s: *object.Stream) err[error.Error] {
 
 # the subset tag, six capitals drawn from a digest of what the font holds
 fun tag(program: *u8, size: usize, map_data: *object.Stream, unicode: *object.Stream, into: *u8) {
-    var state: sha256.State = sha256.init();
+    var state: sha256.State = sha256.make();
     sha256.update(?state, program, size);
     sha256.update(?state, map_data.data.data, map_data.data.len);
     sha256.update(?state, unicode.data.data, unicode.data.len);
@@ -334,11 +340,11 @@ fun flags(fixed: bool, italic: bool, symbolic: bool) i64 {
 }
 
 # the FontDescriptor, naming the embedded program
-fun descriptor(doc: *document.Document, f: *ttf.Font, name: object.Object, program: object.Ref, symbolic: bool) res[object.Ref, error.Error] {
-    val a:    *allocator.Allocator              = document.objects(doc);
-    val post: res[opt[ttf.Post], ttf.FontError] = ttf.post_info(f);
+fun descriptor(doc: *document.Document, f: *ttf_info.Font, name: object.Object, program: object.Ref, symbolic: bool) res[object.Ref, error.Error] {
+    val a:    *allocator.Allocator                         = document.objects(doc);
+    val post: res[opt[ttf_post.Post], ttf_error.FontError] = ttf_info.post_info(f);
     if (sel post.err) { ret failure[object.Ref](error.Error.font{post.err}); }
-    val os2: res[opt[ttf.Os2], ttf.FontError] = ttf.os2_info(f);
+    val os2: res[opt[ttf_os2.Os2], ttf_error.FontError] = ttf_info.os2_info(f);
     if (sel os2.err) { ret failure[object.Ref](error.Error.font{os2.err}); }
 
     var angle: f64  = 0.0;
@@ -394,7 +400,7 @@ fun widths(t: *TrueType) res[object.Object, error.Error] {
     for (cid <= t.codes.len) {
         var glyph: u16 = 0;
         if (cid > 0) { glyph = t.glyphs.data[cid - 1]; }
-        val m: res[ttf.HMetrics, ttf.FontError] = ttf.glyph_hmetrics(?t.face, glyph);
+        val m: res[ttf_hmtx.HMetrics, ttf_error.FontError] = ttf_info.glyph_hmetrics(?t.face, glyph);
         if (sel m.err) { ret failure[object.Object](error.Error.font{m.err}); }
         val pushed: err[error.Error] = object.push(run.ok, object.integer(scaled(?t.face, m.ok.advance::i64)));
         if (sel pushed.err) { ret failure[object.Object](pushed.err); }
@@ -433,16 +439,16 @@ fun stream_ref(t: *TrueType, s: *object.Stream) res[object.Ref, error.Error] {
 
 # the subset program of the listed glyphs, completed with the components
 # they draw, as a stream with no filter yet
-fun subset_program(a: *allocator.Allocator, f: *ttf.Font, list: *u16, count: usize, total: usize) res[*object.Stream, error.Error] {
-    val closed: res[usize, ttf.FontError] = ttf.closure(f, list, count, total);
+fun subset_program(a: *allocator.Allocator, f: *ttf_info.Font, list: *u16, count: usize, total: usize) res[*object.Stream, error.Error] {
+    val closed: res[usize, ttf_error.FontError] = ttf_subset.closure(f, list, count, total);
     if (sel closed.err) { ret failure[*object.Stream](error.Error.font{closed.err}); }
-    val size: res[usize, ttf.FontError] = ttf.subset_size(f, list, closed.ok);
+    val size: res[usize, ttf_error.FontError] = ttf_subset.subset_size(f, list, closed.ok);
     if (sel size.err) { ret failure[*object.Stream](error.Error.font{size.err}); }
     val program: res[*object.Stream, error.Error] = object.stream(a);
     if (sel program.err) { ret program; }
     val room: res[usize, allocator.Error] = vector.reserve[u8](?program.ok.data, size.ok);
     if (sel room.err) { ret refused[*object.Stream](room.err); }
-    val wrote: res[usize, ttf.FontError] = ttf.write_subset(f, list, closed.ok, program.ok.data.data, size.ok);
+    val wrote: res[usize, ttf_error.FontError] = ttf_subset.write_subset(f, list, closed.ok, program.ok.data.data, size.ok);
     if (sel wrote.err) { ret failure[*object.Stream](error.Error.font{wrote.err}); }
     program.ok.data.len = wrote.ok;
     ret program;
@@ -509,7 +515,7 @@ pub fun embed(t: *TrueType) err[error.Error] {
 
     # the base font: the tag, a plus, then the postscript name
     var base:  [71]u8;
-    val named: res[opt[usize], ttf.FontError] = ttf.postscript_name(?t.face, ?base[TAG_LEN + 1], ttf.POSTSCRIPT_NAME_MAX);
+    val named: res[opt[usize], ttf_error.FontError] = ttf_info.postscript_name(?t.face, ?base[TAG_LEN + 1], ttf_name.POSTSCRIPT_NAME_MAX);
     if (sel named.err)     { ret font_fault(named.err); }
     if (sel named.ok.none) { ret fault(error.Error.invalid{}); }
     tag(program.ok.data.data, program.ok.data.len, gid_map.ok, unicode.ok, ?base[0]);
@@ -616,7 +622,7 @@ pub fun win_ansi_char(code: usize) u32 {
 # present: whether the face draws the character of each code, 1 when it does
 pub rec Simple {
     doc:     *document.Document;
-    face:    ttf.Font;
+    face:    ttf_info.Font;
     font:    object.Ref;
     ascent:  f64;
     descent: f64;
@@ -784,7 +790,7 @@ pub fun simple(doc: *document.Document, data: *u8, len: usize) res[*Simple, erro
     val copy: res[*u8, allocator.Error] = allocator.allocate[u8](a, len);
     if (sel copy.err) { ret refused[*Simple](copy.err); }
     memory.copy[u8](copy.ok, data, len);
-    val face: res[ttf.Font, ttf.FontError] = ttf.init(copy.ok, len);
+    val face: res[ttf_info.Font, ttf_error.FontError] = ttf_info.init(copy.ok, len);
     if (sel face.err)         { ret failure[*Simple](error.Error.font{face.err}); }
     if (sel face.ok.cmap.err) { ret failure[*Simple](error.Error.font{face.ok.cmap.err}); }
     val made: res[*Simple, allocator.Error] = allocator.zallocate[Simple](a, 1);
@@ -822,7 +828,7 @@ pub fun simple(doc: *document.Document, data: *u8, len: usize) res[*Simple, erro
         code = code + 1;
         val cp: u32 = win_ansi_char(at);
         if (cp == 0) { cnt; }
-        val glyph: res[u16, ttf.FontError] = ttf.glyph_index(?s.face, cp);
+        val glyph: res[u16, ttf_error.FontError] = ttf_info.glyph_index(?s.face, cp);
         if (sel glyph.err) { ret failure[*Simple](error.Error.font{glyph.err}); }
         if (glyph.ok == 0) { cnt; }
         if (place.ok[glyph.ok::usize] == NONE) {
@@ -855,10 +861,10 @@ pub fun simple(doc: *document.Document, data: *u8, len: usize) res[*Simple, erro
     if (sel cmapped.err) { ret failure[*Simple](cmapped.err); }
 
     var base:  [71]u8;
-    val named: res[opt[usize], ttf.FontError] = ttf.postscript_name(?s.face, ?base[TAG_LEN + 1], ttf.POSTSCRIPT_NAME_MAX);
+    val named: res[opt[usize], ttf_error.FontError] = ttf_info.postscript_name(?s.face, ?base[TAG_LEN + 1], ttf_name.POSTSCRIPT_NAME_MAX);
     if (sel named.err)     { ret failure[*Simple](error.Error.font{named.err}); }
     if (sel named.ok.none) { ret failure[*Simple](error.Error.invalid{}); }
-    var state: sha256.State = sha256.init();
+    var state: sha256.State = sha256.make();
     sha256.update(?state, program.ok.data.data, program.ok.data.len);
     tag_of(?state, ?base[0]);
     base[TAG_LEN]                     = '+';
@@ -881,7 +887,7 @@ pub fun simple(doc: *document.Document, data: *u8, len: usize) res[*Simple, erro
     for (c <= LAST_CHAR) {
         var width: i64 = 0;
         if (s.present[c] != 0) {
-            val m: res[ttf.HMetrics, ttf.FontError] = ttf.glyph_hmetrics(?s.face, source[c]);
+            val m: res[ttf_hmtx.HMetrics, ttf_error.FontError] = ttf_info.glyph_hmetrics(?s.face, source[c]);
             if (sel m.err) { ret failure[*Simple](error.Error.font{m.err}); }
             width = scaled(?s.face, m.ok.advance::i64);
         }

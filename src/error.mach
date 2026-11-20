@@ -1,6 +1,6 @@
 # the one failure type every pdf module reports
 
-use ttf: font;
+use ttf_error: font.error;
 use std.allocator;
 use std.types.error.err;
 use std.types.size.usize;
@@ -38,7 +38,7 @@ pub tag Error: u8 {
     codec: i64;
     base;
     nonconforming: u32;
-    font:          ttf.FontError;
+    font:          ttf_error.FontError;
     glyph:         u32;
     malformed:     usize;
     limit;
