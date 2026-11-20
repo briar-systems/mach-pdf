@@ -3,7 +3,7 @@
 PDF for Mach (ISO 32000-2): an object model, a deterministic writer and a
 reader, with incremental updates and reserved spans for values written after
 the fact, and PAdES signatures. It is a spec implementation with no knowledge of any document format above it,
-and it depends on mach-std and mach-font. Only `pdf.sign` and `pdf.verify` use mach-pki, so a program that does not import them links no pki or crypto code.
+and it depends on mach-std, mach-font, mach-deflate for flate streams and mach-crypto for the sha-256 that names a font subset. Only `pdf.sign` and `pdf.verify` use mach-pki, so a program that does not import them links no pki code and no crypto beyond that hash.
 
 ## Modules
 
@@ -14,8 +14,8 @@ and it depends on mach-std and mach-font. Only `pdf.sign` and `pdf.verify` use m
 - `pdf.filter` is the stream filter contract. A stream lists its filters in
   decode order, the writer encodes through them and `document.decoded` decodes
   through them. `ascii_hex` encodes and decodes. `flate` encodes a zlib stream
-  through `std.compress.deflate` at `filter.FLATE_LEVEL` (6) with no
-  predictor, and decodes zlib data through `std.compress.zlib`, undoing PNG and
+  through mach-deflate's `deflate.deflate` at `filter.FLATE_LEVEL` (6) with no
+  predictor, and decodes zlib data through `deflate.zlib`, undoing PNG and
   TIFF predictors. A decoder is given its decode
   parameters with their references resolved and a limit on what it may
   produce.
@@ -52,7 +52,8 @@ and it depends on mach-std and mach-font. Only `pdf.sign` and `pdf.verify` use m
   update (see below).
 - `pdf.error` is the failure every module reports.
 
-`use pdf;` binds `pdf.lib.pdf`, which re-exports these modules.
+`src/lib/pdf.mach` is the library artifact's entry, not an import. A program
+imports each module it uses by its path, as below.
 
 ## Use
 
