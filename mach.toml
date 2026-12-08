@@ -1,6 +1,6 @@
 [project]
 id = "pdf"
-version = "0.8.0"
+version = "0.9.0"
 mach = "^7"
 src = "src"
 work = "out/{target.name}/{profile.name}"
@@ -63,20 +63,20 @@ simd = "scalarize"
 
 [dep.font]
 git = "https://github.com/briar-systems/mach-font"
-ref = "branch/dev"
+version = "^0.11.0"
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-ref = "branch/dev"
+version = "^10.5.0"
 
 [dep.pki]
 git = "https://github.com/briar-systems/mach-pki"
-ref = "branch/dev"
+version = "^0.5.0"
 
 [dep.crypto]
 git = "https://github.com/briar-systems/mach-crypto"
-ref = "branch/dev"
+version = "^0.30.1"
 
 [dep.deflate]
 git = "https://github.com/briar-systems/mach-deflate"
-ref = "branch/dev"
+version = "^0.1.1"
