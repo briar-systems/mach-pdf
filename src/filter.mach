@@ -7,7 +7,7 @@
 # first to last. a filter with no encoder can still be named over data the
 # caller encoded itself, such as a jpeg under DCTDecode, and a filter with no
 # decoder over data a reader keeps as it is. FlateDecode encodes through
-# std.compress.deflate and decodes through std.compress.zlib.
+# deflate.deflate and decodes through deflate.zlib.
 
 use std.allocator;
 use std.collections.vector;
@@ -21,8 +21,8 @@ use std.types.result.res;
 use std.types.size.usize;
 use std.types.string.str;
 
-use std.compress.deflate;
-use std.compress.zlib;
+use deflate.deflate;
+use deflate.zlib;
 
 use pdf.error;
 use pdf.object;

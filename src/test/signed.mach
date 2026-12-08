@@ -7,6 +7,7 @@
 
 use crypto.contracts;
 use crypto.secret;
+use system_allocator: crypto.system.allocator;
 use pki.cert;
 use pki.key_signer;
 use contract: pki.signer;
@@ -77,7 +78,7 @@ fun open(key: *Key, key_pem: *u8, key_len: usize, chain_pem: *u8, chain_len: usi
         secret_pem[i] = key_pem[i];
         i             = i + 1;
     }
-    key.owner = secret.system_allocator();
+    key.owner = system_allocator.make();
     val opened: contract.Error = key_signer.open_pem(?key.keyed,
         contracts.SecretBytes{data: ?secret_pem[0], len: key_len},
         contracts.Bytes{data: chain_pem, len: chain_len},

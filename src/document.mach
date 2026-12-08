@@ -161,7 +161,7 @@ fun invalid() err[error.Error] {
 pub fun init(doc: *Document, backing: *allocator.Allocator) err[error.Error] {
     val started: err[allocator.Error] = arena.init(?doc.arena, backing, ARENA_CHUNK);
     if (sel started.err) { ret failed(started.err); }
-    arena.make(?doc.objects, ?doc.arena);
+    arena.allocator(?doc.objects, ?doc.arena);
     doc.backing      = backing;
     doc.entries      = vector.init[Entry](backing);
     doc.version      = Version{major: 1, minor: 7};
@@ -524,7 +524,7 @@ pub fun decoded(doc: *Document, s: *object.Stream, a: *allocator.Allocator, limi
     }
     fin { arena.dnit(?scratch); }
     var temporary: allocator.Allocator;
-    arena.make(?temporary, ?scratch);
+    arena.allocator(?temporary, ?scratch);
     var f: usize = 0;
     for (f < s.filters.len) {
         val applied: *object.Applied = ?s.filters.data[f];
@@ -795,7 +795,7 @@ fun revision(doc: *Document, out: *output.Output, full: bool) err[error.Error] {
     if (sel started.err) { ret failed(started.err); }
     fin { arena.dnit(?scratch); }
     var temporary: allocator.Allocator;
-    arena.make(?temporary, ?scratch);
+    arena.allocator(?temporary, ?scratch);
 
     if (full) {
         output.text(out, "%PDF-");
