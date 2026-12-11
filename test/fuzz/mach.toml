@@ -1,7 +1,7 @@
 [project]
 id = "fuzz"
 version = "0.0.0"
-mach = "^7"
+mach = "^8"
 src = "src"
 work = "out/{target.name}/{profile.name}"
 
@@ -48,3 +48,6 @@ path = "../../dep/crypto"
 
 [dep.deflate]
 path = "../../dep/deflate"
+
+[dep.encoding]
+pin = "2d12256785b77e3455850fe13f869735e0590f39"
