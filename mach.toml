@@ -1,6 +1,6 @@
 [project]
 id = "pdf"
-version = "0.9.2"
+version = "0.10.0"
 mach = "^8"
 src = "src"
 work = "out/{target.name}/{profile.name}"
@@ -63,28 +63,28 @@ simd = "scalarize"
 
 [dep.font]
 git = "https://github.com/briar-systems/mach-font"
-version = "^0.11.1"
-pin = "007dd23d1aafc29b9dbcc4aec713ff8a5250c4d8"
+version = "^0.12.0"
+pin = "dc169dc991648fe13b2ed52077d4b333692abeeb"
 
 [dep.std]
 git = "https://github.com/briar-systems/mach-std"
-version = "^10.9.0"
-pin = "2f7223e7c4b5ad71385fc4a26095371c84450762"
+version = "^11.0.0"
+pin = "e0f0c11ebc45d0d873631be79ccfefc2a09d21bf"
 
 [dep.pki]
 git = "https://github.com/briar-systems/mach-pki"
-version = "^0.5.2"
-pin = "00aa1ce6594b9d8c4cc835d1e956403d955f4c19"
+version = "^0.6.0"
+pin = "6117a5b39808402d57b71076533798c2bae0281d"
 
 [dep.crypto]
 git = "https://github.com/briar-systems/mach-crypto"
-version = "^0.30.3"
-pin = "a3da4113ff069871980f95919679f1d7b2fa6c7c"
+version = "^0.31.0"
+pin = "7dbb0693d7af86083b498649c33697486bc247f9"
 
 [dep.deflate]
 git = "https://github.com/briar-systems/mach-deflate"
-version = "^0.1.4"
-pin = "17e3551bd76d44895fb709ea6ab3cbe5da11752d"
+version = "^0.2.0"
+pin = "09260e1c617a64dd5c800f061bbd66e0e4ec15a4"
 
 [dep.encoding]
-pin = "2d12256785b77e3455850fe13f869735e0590f39"
+pin = "db176959068e4957d39ab71e1c5a6d84bc6b63bd"

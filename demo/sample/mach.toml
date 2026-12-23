@@ -77,4 +77,4 @@ path = "../../dep/crypto"
 path = "../../dep/deflate"
 
 [dep.encoding]
-pin = "2d12256785b77e3455850fe13f869735e0590f39"
+pin = "db176959068e4957d39ab71e1c5a6d84bc6b63bd"
